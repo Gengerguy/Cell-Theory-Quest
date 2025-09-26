@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cell Theory Quest</title>
+    <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+            min-height: 100vh;
+            color: white;
+        }
+        
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .game-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .game-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+        }
+        
+        .game-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .battle-arena {
+            display: grid;
+            grid-template-columns: 1fr 300px 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+            align-items: start;
+        }
+        
+        .player-section, .enemy-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .character-card {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .character-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+        
+        .player-avatar {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+        }
+        
+        .enemy-avatar {
+            background: linear-gradient(45deg, #f44336, #d32f2f);
+        }
+        
+        .character-name {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .health-bar {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        
+        .health-fill {
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .player-health {
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+        }
+        
+        .enemy-health {
+            background: linear-gradient(90deg, #f44336, #d32f2f);
+        }
+        
+        .health-text {
+            text-align: center;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+        
+        .battle-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .turn-indicator {
+            background: rgba(255,255,255,0.2);
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .battle-log {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+            padding: 15px;
+            height: 120px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .question-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            text-align: center;
+        }
+        
+        .answers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .answer-btn {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-align: left;
+        }
+        
+        .answer-btn:hover {
+            background: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+        }
+        
+        .answer-btn.correct {
+            background: rgba(76, 175, 80, 0.8);
+            border-color: #4CAF50;
+        }
+        
+        .answer-btn.incorrect {
+            background: rgba(244, 67, 54, 0.8);
+            border-color: #f44336;
+        }
+        
+        .game-controls {
+            text-align: center;
+        }
+        
+        .action-btn {
+            background: linear-gradient(45deg, #FF6B6B, #ee5a52);
+            border: none;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 0 10px;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .fighter-selection {
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 2px solid rgba(255,255,255,0.2);
+        }
+        
+        .fighters-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+        
+        .fighter-card {
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .fighter-card:hover {
+            background: rgba(255,255,255,0.25);
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+        
+        .fighter-avatar {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .fighter-name {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .fighter-power {
+            font-size: 1rem;
+            color: #FFD700;
+            margin-bottom: 5px;
+        }
+        
+        .fighter-ability {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-style: italic;
+        }
+        
+        .fighter-cooldown {
+            font-size: 0.8rem;
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-top: 5px;
+            min-height: 16px;
+        }
+        
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .game-over-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+        
+        .game-over-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .battle-arena {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .answers-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .fighters-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 15px;
+            }
+            
+            .game-title {
+                font-size: 2rem;
+            }
+            
+            .fighter-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">🧬 Cell Theory Quest</h1>
+            <p class="game-subtitle">Battle through the microscopic world with your knowledge!</p>
+        </div>
+        
+        <div class="battle-arena">
+            <div class="player-section">
+                <div class="character-card">
+                    <div class="character-avatar player-avatar">🔬</div>
+                    <div class="character-name">Scientist Hero</div>
+                    <div class="health-bar">
+                        <div class="health-fill player-health" id="playerHealthBar" style="width: 100%"></div>
+                    </div>
+                    <div class="health-text" id="playerHealthText">100 / 100 HP</div>
+                </div>
+            </div>
+            
+            <div class="battle-center">
+                <div class="turn-indicator" id="turnIndicator">Your Turn - Answer to Attack!</div>
+                <div style="text-align: center; margin-bottom: 15px; font-size: 1.1rem; font-weight: bold; color: #FFD700;">
+                    <span id="levelDisplay">Level 1</span>
+                </div>
+                <div class="battle-log" id="battleLog">
+                    <div>🎮 Welcome to Cell Theory Quest!</div>
+                    <div>💡 Answer questions correctly to deal damage!</div>
+                    <div>⚔️ Battle begins now!</div>
+                </div>
+            </div>
+            
+            <div class="enemy-section">
+                <div class="character-card">
+                    <div class="character-avatar enemy-avatar">🦠</div>
+                    <div class="character-name" id="enemyName">Ignorance Beast</div>
+                    <div class="health-bar">
+                        <div class="health-fill enemy-health" id="enemyHealthBar" style="width: 100%"></div>
+                    </div>
+                    <div class="health-text" id="enemyHealthText">100 / 100 HP</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="question-section" id="questionSection">
+            <div class="question-text" id="questionText">Loading question...</div>
+            <div class="answers-grid" id="answersGrid"></div>
+            <div class="fighter-selection" id="fighterSelection" style="display: none;">
+                <h3 style="text-align: center; margin-bottom: 20px;">Choose your action!</h3>
+                <div class="fighters-grid" style="grid-template-columns: repeat(4, 1fr);">
+                    <div class="fighter-card" onclick="selectFighter(0)" id="fighter0">
+                        <div class="fighter-avatar">🐾</div>
+                        <div class="fighter-name">Animal Cell</div>
+                        <div class="fighter-power">Power: 30</div>
+                        <div class="fighter-ability">Mitochondria Blast</div>
+                        <div class="fighter-cooldown" id="cooldown0"></div>
+                    </div>
+                    <div class="fighter-card" onclick="selectFighter(1)" id="fighter1">
+                        <div class="fighter-avatar">🔬</div>
+                        <div class="fighter-name">Robert Hooke</div>
+                        <div class="fighter-power">Power: 25</div>
+                        <div class="fighter-ability">Microscope Strike</div>
+                        <div class="fighter-cooldown" id="cooldown1"></div>
+                    </div>
+                    <div class="fighter-card" onclick="selectFighter(2)" id="fighter2">
+                        <div class="fighter-avatar">🌱</div>
+                        <div class="fighter-name">Plant Cell</div>
+                        <div class="fighter-power">Power: 35</div>
+                        <div class="fighter-ability">Chloroplast Beam</div>
+                        <div class="fighter-cooldown" id="cooldown2"></div>
+                    </div>
+                    <div class="fighter-card" onclick="useHealing()" id="healingCard">
+                        <div class="fighter-avatar">💚</div>
+                        <div class="fighter-name">Heal</div>
+                        <div class="fighter-power">Restore: 20 HP</div>
+                        <div class="fighter-ability">Recovery Potion</div>
+                        <div class="fighter-cooldown" id="healingCooldown"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-controls">
+            <button class="action-btn" id="nextQuestionBtn" onclick="nextQuestion()" style="display: none;">Next Question</button>
+            <button class="action-btn" onclick="restartGame()">New Game</button>
+        </div>
+    </div>
+    
+    <div class="game-over" id="gameOverModal">
+        <div class="game-over-content">
+            <div class="game-over-title" id="gameOverTitle">Victory!</div>
+            <div id="gameOverMessage">You have mastered the Cell Theory!</div>
+            <div class="stats">
+                <div>Questions: <span id="finalQuestions">0</span></div>
+                <div>Correct: <span id="finalCorrect">0</span></div>
+                <div>Accuracy: <span id="finalAccuracy">0%</span></div>
+            </div>
+            <button class="action-btn" onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            playerHealth: 150,
+            enemyHealth: 150,
+            currentQuestion: 0,
+            questionsAnswered: 0,
+            correctAnswers: 0,
+            gameOver: false,
+            waitingForFighter: false,
+            lastFighterUsed: -1,
+            roundCounter: 0,
+            enemies: [
+                { name: "Ignorance Beast", health: 150, avatar: "🦠" },
+                { name: "Confusion Virus", health: 180, avatar: "🧪" },
+                { name: "Misinformation Monster", health: 200, avatar: "👾" }
+            ],
+            currentEnemy: 0,
+            fighters: [
+                { name: "Animal Cell", avatar: "🐾", power: 30, ability: "Mitochondria Blast", cooldown: 2, lastUsed: -10 },
+                { name: "Robert Hooke", avatar: "🔬", power: 25, ability: "Microscope Strike", cooldown: 0, lastUsed: -10 },
+                { name: "Plant Cell", avatar: "🌱", power: 35, ability: "Chloroplast Beam", cooldown: 3, lastUsed: -10 }
+            ],
+            healing: {
+                amount: 20,
+                cooldown: 2,
+                lastUsed: -10
+            }
+        };
+
+        // Sound effects using Web Audio API
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine', volume = 0.1) {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime);
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume, audioContext.currentTime + 0.01);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playCorrectSound() {
+            playSound(523, 0.2); // C note
+            setTimeout(() => playSound(659, 0.2), 100); // E note
+            setTimeout(() => playSound(784, 0.3), 200); // G note
+        }
+        
+        function playIncorrectSound() {
+            playSound(220, 0.5, 'sawtooth', 0.15); // Low A note
+        }
+        
+        function playAttackSound() {
+            playSound(440, 0.1, 'square', 0.2); // A note
+            setTimeout(() => playSound(880, 0.1, 'square', 0.15), 50);
+        }
+        
+        function playDamageSound() {
+            playSound(150, 0.3, 'sawtooth', 0.2);
+        }
+        
+        function playVictorySound() {
+            const notes = [523, 659, 784, 1047]; // C, E, G, C
+            notes.forEach((note, index) => {
+                setTimeout(() => playSound(note, 0.4), index * 150);
+            });
+        }
+        
+        function playHealSound() {
+            playSound(349, 0.2); // F note
+            setTimeout(() => playSound(440, 0.2), 100); // A note
+            setTimeout(() => playSound(523, 0.3), 200); // C note
+        }
+
+        // Cell Theory Questions Database
+        const questions = [
+            {
+                question: "Who is credited with coining the term 'cell' after observing cork tissue?",
+                answers: ["Robert Hooke", "Anton van Leeuwenhoek", "Matthias Schleiden", "Theodor Schwann"],
+                correct: 0
+            },
+            {
+                question: "What are the three main principles of Cell Theory?",
+                answers: [
+                    "All living things are made of cells, cells are the basic unit of life, all cells come from other cells",
+                    "Cells contain DNA, cells reproduce, cells need energy",
+                    "Cells have membranes, cells contain organelles, cells divide",
+                    "Cells are small, cells are alive, cells contain water"
+                ],
+                correct: 0
+            },
+            {
+                question: "Which scientist proposed that all plants are made of cells?",
+                answers: ["Theodor Schwann", "Matthias Schleiden", "Rudolf Virchow", "Robert Brown"],
+                correct: 1
+            },
+            {
+                question: "Who extended cell theory to animals, stating that all animals are made of cells?",
+                answers: ["Matthias Schleiden", "Theodor Schwann", "Rudolf Virchow", "Robert Hooke"],
+                correct: 1
+            },
+            {
+                question: "Which scientist added 'Omnis cellula e cellula' (all cells come from cells) to cell theory?",
+                answers: ["Robert Hooke", "Anton van Leeuwenhoek", "Rudolf Virchow", "Louis Pasteur"],
+                correct: 2
+            },
+            {
+                question: "What year did Robert Hooke first observe and name 'cells'?",
+                answers: ["1655", "1665", "1675", "1685"],
+                correct: 1
+            },
+            {
+                question: "Who was the first person to observe living cells and bacteria?",
+                answers: ["Robert Hooke", "Anton van Leeuwenhoek", "Matthias Schleiden", "Robert Brown"],
+                correct: 1
+            },
+            {
+                question: "What modern addition to cell theory states that cells contain hereditary information?",
+                answers: [
+                    "Cells contain DNA that is passed from cell to cell during division",
+                    "Cells can create energy from sunlight",
+                    "Cells can communicate with each other",
+                    "Cells can repair themselves"
+                ],
+                correct: 0
+            },
+            {
+                question: "Which modern principle was added: 'All cells have the same basic...'?",
+                answers: ["Size", "Chemical composition", "Shape", "Function"],
+                correct: 1
+            },
+            {
+                question: "What is the importance of cell theory in modern biology?",
+                answers: [
+                    "It helps us classify animals",
+                    "It provides the foundation for understanding all life processes",
+                    "It explains how plants grow",
+                    "It describes how diseases spread"
+                ],
+                correct: 1
+            },
+            {
+                question: "Cell theory helped disprove which earlier belief?",
+                answers: ["Evolution", "Spontaneous generation", "Photosynthesis", "Respiration"],
+                correct: 1
+            },
+            {
+                question: "What instrument was crucial for the development of cell theory?",
+                answers: ["Telescope", "Microscope", "Spectroscope", "Stethoscope"],
+                correct: 1
+            },
+            {
+                question: "Which part of cell theory explains why organisms can reproduce?",
+                answers: [
+                    "All living things are made of cells",
+                    "Cells are the basic unit of life",
+                    "All cells come from pre-existing cells",
+                    "Cells contain genetic material"
+                ],
+                correct: 2
+            },
+            {
+                question: "How does cell theory relate to the study of diseases?",
+                answers: [
+                    "It shows diseases affect whole organisms",
+                    "It explains that diseases often start at the cellular level",
+                    "It proves diseases are not real",
+                    "It shows diseases only affect plants"
+                ],
+                correct: 1
+            },
+            {
+                question: "What did Schleiden and Schwann's work together establish?",
+                answers: [
+                    "That only plants have cells",
+                    "That cells can be seen without microscopes",
+                    "That both plants and animals are made of cells",
+                    "That cells don't really exist"
+                ],
+                correct: 2
+            },
+            {
+                question: "Why was Rudolf Virchow's contribution to cell theory so important?",
+                answers: [
+                    "He invented the microscope",
+                    "He discovered the first cell",
+                    "He disproved spontaneous generation by showing cells come from other cells",
+                    "He named the cell"
+                ],
+                correct: 2
+            },
+            {
+                question: "What modern technology has allowed us to study cells in greater detail?",
+                answers: ["Radio telescopes", "Electron microscopes", "X-ray machines", "Computers"],
+                correct: 1
+            },
+            {
+                question: "Cell theory is fundamental to which fields of study?",
+                answers: [
+                    "Only botany",
+                    "Only medicine", 
+                    "Biology, medicine, genetics, and biotechnology",
+                    "Only chemistry"
+                ],
+                correct: 2
+            },
+            {
+                question: "What did Anton van Leeuwenhoek call the microorganisms he observed?",
+                answers: ["Cells", "Animalcules", "Bacteria", "Microbes"],
+                correct: 1
+            },
+            {
+                question: "How has cell theory influenced our understanding of life's unity?",
+                answers: [
+                    "It shows all life forms share the basic cellular structure",
+                    "It proves all organisms are identical",
+                    "It shows life is too complex to understand",
+                    "It proves cells are not important"
+                ],
+                correct: 0
+            }
+        ];
+
+        // Initialize game
+        function initGame() {
+            gameState.playerHealth = 150;
+            gameState.enemyHealth = gameState.enemies[gameState.currentEnemy].health;
+            gameState.currentQuestion = 0;
+            gameState.questionsAnswered = 0;
+            gameState.correctAnswers = 0;
+            gameState.gameOver = false;
+            gameState.waitingForFighter = false;
+            gameState.lastFighterUsed = -1;
+            gameState.roundCounter = 0;
+            
+            // Reset cooldowns
+            gameState.fighters.forEach(fighter => fighter.lastUsed = -10);
+            gameState.healing.lastUsed = -10;
+            
+            document.getElementById('fighterSelection').style.display = 'none';
+            document.getElementById('nextQuestionBtn').style.display = 'none';
+            
+            updateDisplay();
+            loadQuestion();
+        }
+
+        // Load a random question
+        function loadQuestion() {
+            if (gameState.gameOver) return;
+            
+            const randomIndex = Math.floor(Math.random() * questions.length);
+            const question = questions[randomIndex];
+            
+            document.getElementById('questionText').textContent = question.question;
+            
+            const answersGrid = document.getElementById('answersGrid');
+            answersGrid.innerHTML = '';
+            
+            question.answers.forEach((answer, index) => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = `${String.fromCharCode(65 + index)}. ${answer}`;
+                button.onclick = () => selectAnswer(index, question.correct);
+                answersGrid.appendChild(button);
+            });
+            
+            document.getElementById('nextQuestionBtn').style.display = 'none';
+        }
+
+        // Handle answer selection
+        function selectAnswer(selected, correct) {
+            if (gameState.gameOver || gameState.waitingForFighter) return;
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                if (index === correct) {
+                    btn.classList.add('correct');
+                } else if (index === selected && selected !== correct) {
+                    btn.classList.add('incorrect');
+                }
+            });
+            
+            gameState.questionsAnswered++;
+            
+            if (selected === correct) {
+                gameState.correctAnswers++;
+                gameState.roundCounter++;
+                playCorrectSound();
+                addBattleLog("✅ Correct! Choose your action!");
+                gameState.waitingForFighter = true;
+                showFighterSelection();
+            } else {
+                playIncorrectSound();
+                takeDamage();
+                addBattleLog("❌ Wrong! You take 20 damage!");
+                setTimeout(() => {
+                    if (!gameState.gameOver) {
+                        document.getElementById('nextQuestionBtn').style.display = 'inline-block';
+                    }
+                }, 1500);
+            }
+            
+            updateDisplay();
+        }
+        
+        // Show fighter selection with cooldown system
+        function showFighterSelection() {
+            document.getElementById('fighterSelection').style.display = 'block';
+            updateCooldownDisplay();
+        }
+        
+        // Update cooldown display for all fighters and healing
+        function updateCooldownDisplay() {
+            // Update fighters
+            gameState.fighters.forEach((fighter, index) => {
+                const card = document.getElementById(`fighter${index}`);
+                const cooldownDiv = document.getElementById(`cooldown${index}`);
+                const roundsSinceUsed = gameState.roundCounter - fighter.lastUsed;
+                const cooldownRemaining = Math.max(0, fighter.cooldown - roundsSinceUsed);
+                
+                if (cooldownRemaining > 0) {
+                    card.style.opacity = '0.5';
+                    card.style.cursor = 'not-allowed';
+                    card.style.background = 'rgba(255,255,255,0.05)';
+                    cooldownDiv.textContent = `Cooldown: ${cooldownRemaining} rounds`;
+                } else {
+                    card.style.opacity = '1';
+                    card.style.cursor = 'pointer';
+                    card.style.background = 'rgba(255,255,255,0.15)';
+                    cooldownDiv.textContent = 'Ready!';
+                }
+            });
+            
+            // Update healing
+            const healingCard = document.getElementById('healingCard');
+            const healingCooldownDiv = document.getElementById('healingCooldown');
+            const roundsSinceHealing = gameState.roundCounter - gameState.healing.lastUsed;
+            const healingCooldownRemaining = Math.max(0, gameState.healing.cooldown - roundsSinceHealing);
+            
+            if (healingCooldownRemaining > 0 || gameState.playerHealth >= 150) {
+                healingCard.style.opacity = '0.5';
+                healingCard.style.cursor = 'not-allowed';
+                healingCard.style.background = 'rgba(255,255,255,0.05)';
+                if (gameState.playerHealth >= 150) {
+                    healingCooldownDiv.textContent = 'Full Health!';
+                } else {
+                    healingCooldownDiv.textContent = `Cooldown: ${healingCooldownRemaining} rounds`;
+                }
+            } else {
+                healingCard.style.opacity = '1';
+                healingCard.style.cursor = 'pointer';
+                healingCard.style.background = 'rgba(255,255,255,0.15)';
+                healingCooldownDiv.textContent = 'Ready!';
+            }
+        }
+        
+        // Select fighter for attack
+        function selectFighter(fighterIndex) {
+            if (!gameState.waitingForFighter || gameState.gameOver) return;
+            
+            const fighter = gameState.fighters[fighterIndex];
+            const roundsSinceUsed = gameState.roundCounter - fighter.lastUsed;
+            const cooldownRemaining = Math.max(0, fighter.cooldown - roundsSinceUsed);
+            
+            // Check if fighter is on cooldown
+            if (cooldownRemaining > 0) {
+                addBattleLog(`⚠️ ${fighter.name} is on cooldown for ${cooldownRemaining} more rounds!`);
+                playIncorrectSound();
+                return;
+            }
+            
+            playAttackSound();
+            dealDamageToEnemy(fighter.power);
+            addBattleLog(`⚔️ ${fighter.name} uses ${fighter.ability}! Deals ${fighter.power} damage!`);
+            
+            fighter.lastUsed = gameState.roundCounter;
+            gameState.waitingForFighter = false;
+            document.getElementById('fighterSelection').style.display = 'none';
+            
+            setTimeout(() => {
+                if (!gameState.gameOver) {
+                    document.getElementById('nextQuestionBtn').style.display = 'inline-block';
+                }
+            }, 1500);
+        }
+        
+        // Use healing
+        function useHealing() {
+            if (!gameState.waitingForFighter || gameState.gameOver) return;
+            
+            const roundsSinceHealing = gameState.roundCounter - gameState.healing.lastUsed;
+            const cooldownRemaining = Math.max(0, gameState.healing.cooldown - roundsSinceHealing);
+            
+            // Check if healing is on cooldown
+            if (cooldownRemaining > 0) {
+                addBattleLog(`⚠️ Healing is on cooldown for ${cooldownRemaining} more rounds!`);
+                playIncorrectSound();
+                return;
+            }
+            
+            // Check if already at full health
+            if (gameState.playerHealth >= 150) {
+                addBattleLog("⚠️ You're already at full health!");
+                playIncorrectSound();
+                return;
+            }
+            
+            playHealSound();
+            const healAmount = Math.min(gameState.healing.amount, 150 - gameState.playerHealth);
+            gameState.playerHealth += healAmount;
+            addBattleLog(`💚 You used a Recovery Potion! Restored ${healAmount} HP!`);
+            
+            gameState.healing.lastUsed = gameState.roundCounter;
+            gameState.waitingForFighter = false;
+            document.getElementById('fighterSelection').style.display = 'none';
+            updateDisplay();
+            
+            setTimeout(() => {
+                if (!gameState.gameOver) {
+                    document.getElementById('nextQuestionBtn').style.display = 'inline-block';
+                }
+            }, 1500);
+        }
+
+        // Deal damage to enemy
+        function dealDamageToEnemy(damage = 25) {
+            gameState.enemyHealth = Math.max(0, gameState.enemyHealth - damage);
+            playDamageSound();
+            
+            if (gameState.enemyHealth <= 0) {
+                if (gameState.currentEnemy < gameState.enemies.length - 1) {
+                    // Next enemy
+                    gameState.currentEnemy++;
+                    gameState.enemyHealth = gameState.enemies[gameState.currentEnemy].health;
+                    playVictorySound();
+                    addBattleLog(`🎉 Enemy defeated! Facing ${gameState.enemies[gameState.currentEnemy].name}!`);
+                    updateEnemyDisplay();
+                    updateLevelDisplay();
+                } else {
+                    // Game won
+                    gameState.gameOver = true;
+                    playVictorySound();
+                    showGameOver(true);
+                }
+            }
+            updateDisplay();
+        }
+
+        // Player takes damage
+        function takeDamage() {
+            gameState.playerHealth = Math.max(0, gameState.playerHealth - 20);
+            playDamageSound();
+            
+            if (gameState.playerHealth <= 0) {
+                gameState.gameOver = true;
+                showGameOver(false);
+            }
+            updateDisplay();
+        }
+
+        // Update display
+        function updateDisplay() {
+            // Update health bars
+            const playerHealthPercent = (gameState.playerHealth / 150) * 100;
+            const enemyHealthPercent = (gameState.enemyHealth / gameState.enemies[gameState.currentEnemy].health) * 100;
+            
+            document.getElementById('playerHealthBar').style.width = playerHealthPercent + '%';
+            document.getElementById('enemyHealthBar').style.width = enemyHealthPercent + '%';
+            
+            document.getElementById('playerHealthText').textContent = `${gameState.playerHealth} / 150 HP`;
+            document.getElementById('enemyHealthText').textContent = `${gameState.enemyHealth} / ${gameState.enemies[gameState.currentEnemy].health} HP`;
+            
+            // Update turn indicator
+            if (gameState.gameOver) {
+                document.getElementById('turnIndicator').textContent = 'Game Over';
+            } else {
+                document.getElementById('turnIndicator').textContent = 'Your Turn - Answer to Attack!';
+            }
+        }
+
+        // Update enemy display
+        function updateEnemyDisplay() {
+            const enemy = gameState.enemies[gameState.currentEnemy];
+            document.getElementById('enemyName').textContent = enemy.name;
+            document.querySelector('.enemy-avatar').textContent = enemy.avatar;
+        }
+        
+        // Update level display
+        function updateLevelDisplay() {
+            document.getElementById('levelDisplay').textContent = `Level ${gameState.currentEnemy + 1}`;
+        }
+
+        // Add message to battle log
+        function addBattleLog(message) {
+            const battleLog = document.getElementById('battleLog');
+            const div = document.createElement('div');
+            div.textContent = message;
+            battleLog.appendChild(div);
+            battleLog.scrollTop = battleLog.scrollHeight;
+        }
+
+        // Show game over modal
+        function showGameOver(won) {
+            const modal = document.getElementById('gameOverModal');
+            const title = document.getElementById('gameOverTitle');
+            const message = document.getElementById('gameOverMessage');
+            
+            if (won) {
+                title.textContent = '🏆 Victory!';
+                message.textContent = 'You have mastered the Cell Theory and defeated all enemies!';
+            } else {
+                title.textContent = '💀 Defeat!';
+                message.textContent = 'The forces of ignorance have overwhelmed you. Study more and try again!';
+            }
+            
+            const accuracy = gameState.questionsAnswered > 0 ? Math.round((gameState.correctAnswers / gameState.questionsAnswered) * 100) : 0;
+            
+            document.getElementById('finalQuestions').textContent = gameState.questionsAnswered;
+            document.getElementById('finalCorrect').textContent = gameState.correctAnswers;
+            document.getElementById('finalAccuracy').textContent = accuracy + '%';
+            
+            modal.style.display = 'flex';
+        }
+
+        // Next question
+        function nextQuestion() {
+            document.getElementById('fighterSelection').style.display = 'none';
+            document.getElementById('nextQuestionBtn').style.display = 'none';
+            gameState.waitingForFighter = false;
+            loadQuestion();
+        }
+
+        // Restart game
+        function restartGame() {
+            document.getElementById('gameOverModal').style.display = 'none';
+            gameState.currentEnemy = 0;
+            gameState.lastFighterUsed = -1;
+            updateEnemyDisplay();
+            updateLevelDisplay();
+            initGame();
+            addBattleLog('🔄 New game started!');
+        }
+
+        // Start the game
+        initGame();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98527fa3f4cdd2d8',t:'MTc1ODg4Njk1My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
